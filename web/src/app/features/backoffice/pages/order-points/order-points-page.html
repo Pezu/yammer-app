@@ -49,6 +49,7 @@
             <tr>
               <th>Name</th>
               <th>Nickname</th>
+              <th>Downpayment</th>
               <th>Self ordering</th>
               <th>Disc. %</th>
               <th>Menu</th>
@@ -68,6 +69,9 @@
                 @if (editingId() === point.id) {
                   <td><input type="text" class="input" [formControl]="editName" (keyup.enter)="saveEdit(point.id)" (keyup.escape)="cancelEdit()" /></td>
                   <td><input type="text" class="input" placeholder="Nickname" [formControl]="editNickname" (keyup.enter)="saveEdit(point.id)" (keyup.escape)="cancelEdit()" /></td>
+                  <td class="paylater-col">
+                    <input type="checkbox" class="checkbox" #edp [checked]="editDownpayment()" (change)="editDownpayment.set(edp.checked)" aria-label="Downpayment" title="The guests of this table paid a downpayment" />
+                  </td>
                   <td>
                     <app-combo-box
                       [options]="selfOrderModeOptions"
@@ -150,6 +154,11 @@
                 } @else {
                   <td>{{ point.name }}</td>
                   <td>{{ point.nickname || '—' }}</td>
+                  <td class="paylater-col">
+                    @if (point.downpayment) {
+                      <svg class="check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="Downpayment"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    }
+                  </td>
                   <td>{{ selfOrderModeLabel(point.selfOrderMode) }}</td>
                   <td>{{ point.discountPercent ? point.discountPercent + '%' : '—' }}</td>
                   <td>{{ menuName(point.menuId) }}</td>
@@ -208,7 +217,7 @@
 
             @if (!loading() && orderPoints().length === 0) {
               <tr>
-                <td colspan="13" class="empty">No order points yet — use the + button to add some.</td>
+                <td colspan="14" class="empty">No order points yet — use the + button to add some.</td>
               </tr>
             }
           </tbody>

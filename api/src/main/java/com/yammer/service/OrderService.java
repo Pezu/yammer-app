@@ -443,7 +443,8 @@ public class OrderService {
         }
         return new OrderPointBillResponse(
                 op.getName(), op.getPaymentTypeIds(), session.isPresent(), op.getSelfOrderMode(),
-                op.isKeepOpen(), op.getDiscountPercent(), List.copyOf(lines.values()), total, unpaidTotal);
+                op.isKeepOpen(), op.isDownpayment(), op.getDiscountPercent(), List.copyOf(lines.values()), total,
+                unpaidTotal);
     }
 
     /**
@@ -457,6 +458,7 @@ public class OrderService {
     public OrderPointBillResponse pay(PayRequest request) {
         UserPrincipal me = currentUser.require();
         OrderPointEntity op = accessGuard.requireAccessibleOrderPoint(request.orderPointId());
+        requireNoDownpayment(op);
         if (op.getPaymentTypeIds() == null || !op.getPaymentTypeIds().contains(request.paymentTypeId())) {
             throw badRequest("Payment type not accepted at this order point");
         }
@@ -699,6 +701,19 @@ public class OrderService {
     /** The line's value after the discount, computed per unit like the register does. */
     private BigDecimal discountedLineTotal(OrderItemEntity line, BigDecimal discount) {
         return DiscountMath.discountedUnit(unitPrice(line), discount).multiply(BigDecimal.valueOf(line.getQuantity()));
+    }
+
+    /** Shown wherever a payment is refused because the table's downpayment was not validated yet. */
+    public static final String DOWNPAYMENT_MESSAGE = "Masa are avans platit. Validati pentru a putea continua";
+
+    /**
+     * A table flagged with a downpayment takes no payment (409) until the backoffice clears
+     * the flag — the downpayment has to be accounted for first.
+     */
+    public static void requireNoDownpayment(OrderPointEntity op) {
+        if (op.isDownpayment()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, DOWNPAYMENT_MESSAGE);
+        }
     }
 
     private ResponseStatusException badRequest(String message) {

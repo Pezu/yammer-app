@@ -212,7 +212,7 @@ export class WaiterOrderPage {
       next: (points) => {
         const p = points.find((x) => x.id === this.id);
         if (p) {
-          this.menu.update((m) => (m ? { ...m, keepOpen: p.keepOpen, paymentTypeIds: p.paymentTypeIds } : m));
+          this.menu.update((m) => (m ? { ...m, keepOpen: p.keepOpen, downpayment: p.downpayment, paymentTypeIds: p.paymentTypeIds } : m));
         }
       },
       error: () => {
@@ -356,6 +356,10 @@ export class WaiterOrderPage {
       return;
     }
     if (this.payNow()) {
+      if (this.menu()?.downpayment) {
+        this.placeError.set(this.t('detail.downpaymentBlocked'));
+        return;
+      }
       if (!this.payOptions().length) {
         this.placeError.set(this.t('order.noPaymentTypes'));
         return;

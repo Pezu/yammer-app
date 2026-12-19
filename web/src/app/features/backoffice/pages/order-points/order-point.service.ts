@@ -11,6 +11,8 @@ export interface OrderPoint {
   name: string;
   /** Free label shown under the name on the waiter's tiles. */
   nickname: string | null;
+  /** The table's guests paid a downpayment (avans). */
+  downpayment: boolean;
   selfOrderMode: SelfOrderMode;
   /** Discount on the table's bills, percent; null = none. */
   discountPercent: number | null;
@@ -29,6 +31,8 @@ export interface OrderPoint {
 export interface OrderPointInput {
   name: string;
   nickname: string | null;
+  /** The table's guests paid a downpayment (avans). */
+  downpayment: boolean;
   selfOrderMode: SelfOrderMode | null;
   discountPercent: number | null;
   selfPayTypeId: string | null;

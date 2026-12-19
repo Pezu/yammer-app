@@ -67,6 +67,18 @@
   }
 }
 
+/* shown in the Pay button's place while the table's downpayment is not validated */
+.downpayment-note {
+  flex: 2 1 0;
+  min-width: 0;
+  margin: 0;
+  align-self: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #b45309;
+}
+
 .pay {
   color: #fff;
   background: var(--primary);

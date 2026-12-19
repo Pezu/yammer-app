@@ -40,6 +40,8 @@ export interface OrderPointMenu {
   products: ProductOption[];
   /** Runs a tab (pay later); false = pay as you order — placing an order asks for the payment. */
   keepOpen?: boolean;
+  /** The table's guests paid a downpayment: paying is blocked until the backoffice clears it. */
+  downpayment?: boolean;
   /** Payment types accepted at this point (buttons of the pay-now sheet). */
   paymentTypeIds?: string[];
   /** The table's discount, percent; null = none. */
@@ -110,6 +112,8 @@ export interface OrderPointBill {
   /** Customer self-ordering at this table: ALLOW / CONFIRM (waiter approves) / DISALLOW. */
   /** Runs a tab; false = pay as you order (pay sheet opens right after an order). */
   keepOpen: boolean;
+  /** The table's guests paid a downpayment: paying is blocked until the backoffice clears it. */
+  downpayment?: boolean;
   /** The table's discount, percent; null = none (read-only for waiters, set in the backoffice). */
   discountPercent: number | null;
   selfOrderMode: 'ALLOW' | 'CONFIRM' | 'DISALLOW';

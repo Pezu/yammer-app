@@ -10,6 +10,8 @@ public record OrderPointRequest(
         @NotBlank String name,
         // free label under the name on the waiter's tiles; blank = none
         String nickname,
+        // the table's guests paid a downpayment (avans); null = unchanged
+        Boolean downpayment,
         // ALLOW / CONFIRM / DISALLOW; null = unchanged
         String selfOrderMode,
         // discount on the table's bills, percent (0–100); null/0 = none

@@ -63,6 +63,7 @@ public class OnlinePaymentService {
      */
     @Transactional
     public CustomerOrderResponse start(OrderPointEntity op, CustomerOrderRequest request) {
+        OrderService.requireNoDownpayment(op);
         if (!props.isEnabled()) {
             throw new ResponseStatusException(
                     HttpStatus.SERVICE_UNAVAILABLE, "Online payment is not available");

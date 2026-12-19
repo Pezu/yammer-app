@@ -72,8 +72,14 @@ export class WaiterTableDetailPage {
       .map((id) => ({ id, name: this.paymentTypeById().get(id) ?? '?' })),
   );
 
+  /** A table flagged with a downpayment takes no payment until the backoffice clears the flag. */
+  readonly downpaymentBlocked = computed(
+    () => (this.bill()?.downpayment ?? false) && (this.bill()?.unpaidTotal ?? 0) > 0,
+  );
+
   readonly canPay = computed(
-    () => (this.bill()?.unpaidTotal ?? 0) > 0 && this.payOptions().length > 0,
+    () =>
+      (this.bill()?.unpaidTotal ?? 0) > 0 && this.payOptions().length > 0 && !this.downpaymentBlocked(),
   );
 
   /** Everything settled on a tab → it can be closed (the ONLY way a session ends). A bar

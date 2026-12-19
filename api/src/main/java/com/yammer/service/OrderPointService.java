@@ -87,7 +87,8 @@ public class OrderPointService {
 
         return new OrderPointMenuResponse(
                 op.getId(), op.getName(), op.getMenuId(), items, menus, products,
-                op.isKeepOpen(), op.getPaymentTypeIds() == null ? List.of() : List.copyOf(op.getPaymentTypeIds()),
+                op.isKeepOpen(), op.isDownpayment(),
+                op.getPaymentTypeIds() == null ? List.of() : List.copyOf(op.getPaymentTypeIds()),
                 op.getDiscountPercent());
     }
 
@@ -163,6 +164,9 @@ public class OrderPointService {
         UUID serviceId = resolveServicePoint(entity.getLocationId(), request.serviceOrderPointId());
         entity.setName(request.name().trim());
         entity.setNickname(request.nickname() == null || request.nickname().isBlank() ? null : request.nickname().trim());
+        if (request.downpayment() != null) {
+            entity.setDownpayment(request.downpayment());
+        }
         if (request.selfOrderMode() != null) {
             String mode = request.selfOrderMode().trim().toUpperCase();
             if (!SELF_ORDER_MODES.contains(mode)) {

@@ -51,6 +51,10 @@ public class OrderPointEntity {
     @Column(name = "nickname")
     private String nickname;
 
+    /** Backoffice flag: this table's guests paid a downpayment (avans); split slots don't inherit it. */
+    @Column(name = "downpayment", nullable = false)
+    private boolean downpayment;
+
     /** Backoffice-set discount on this table's bills, percent; null = none. Applied when paying. */
     @Column(name = "discount_percent")
     private java.math.BigDecimal discountPercent;

@@ -308,6 +308,7 @@ export class OrderPointsPage {
     return this.selfOrderModeOptions.find((o) => o.id === mode)?.name ?? mode;
   }
   readonly editSelfPayTypeId = signal<string>('');
+  readonly editDownpayment = signal(false);
   readonly editAllowMultipleUsers = signal(false);
   readonly editKeepOpen = signal(true);
   readonly editPaymentTypeIds = signal<string[]>([]);
@@ -325,6 +326,7 @@ export class OrderPointsPage {
     this.editingId.set(point.id);
     this.editName.setValue(point.name);
     this.editNickname.setValue(point.nickname ?? '');
+    this.editDownpayment.set(point.downpayment);
     this.editDiscount.setValue(point.discountPercent ?? null);
     this.editSelfOrderMode.set(point.selfOrderMode ?? 'CONFIRM');
     this.editSelfPayTypeId.set(point.selfPayTypeId ?? '');
@@ -350,6 +352,7 @@ export class OrderPointsPage {
     const input: OrderPointInput = {
       name: this.editName.value.trim(),
       nickname: this.editNickname.value.trim() || null,
+      downpayment: this.editDownpayment(),
       selfOrderMode: this.editSelfOrderMode(),
       discountPercent: this.editDiscount.value ? Math.min(100, Math.max(0, Number(this.editDiscount.value))) : null,
       selfPayTypeId: this.editSelfPayTypeId() || null,

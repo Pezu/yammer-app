@@ -63,6 +63,9 @@
         {{ printing() ? t('detail.printing') : t('detail.proforma') }}
       </button>
     }
+    @if (downpaymentBlocked()) {
+      <p class="downpayment-note" role="status">{{ t('detail.downpaymentBlocked') }}</p>
+    }
     @if (canPay()) {
       <button type="button" class="pay" (click)="openPay()">
         {{ t('detail.pay') }} · {{ bill()!.unpaidTotal | number: '1.2-2' }} RON

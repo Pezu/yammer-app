@@ -21,6 +21,8 @@ public record OrderPointMenuResponse(
         List<ProductOption> products,
         /* runs a tab (pay later); false = pay as you order — the order screen asks for the payment */
         boolean keepOpen,
+        /* the table's guests paid a downpayment: paying is blocked until the backoffice clears the flag */
+        boolean downpayment,
         /* payment types accepted at this point (the pay-now sheet's buttons) */
         List<UUID> paymentTypeIds,
         /* the table's discount, percent; null = none */
