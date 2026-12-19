@@ -188,12 +188,18 @@
   width: 4.5rem;
 }
 
-/* The row's edit mode is wider than the screen: keep the actions (save / cancel) pinned to the
-   right edge of the window while the rest of the table scrolls sideways under them. */
-.table .actions-col {
-  position: sticky;
-  right: 0;
-  z-index: 2;
-  background: #fff;
-  box-shadow: -1px 0 0 var(--border);
+/* A row in edit mode must fit the same table as the display rows (no sideways growth that
+   pushes Save / Cancel off screen): its combo boxes are compact and their cells tight. */
+.table tbody td:has(app-combo-box) {
+  padding: 8px 4px;
+}
+
+.table td app-combo-box ::ng-deep .combo-trigger {
+  padding: 0.4rem 0.45rem;
+  gap: 0.25rem;
+}
+
+/* the nickname field is typed into: keep it readable when the row tightens */
+.table thead th:nth-child(2) {
+  min-width: 9rem;
 }
