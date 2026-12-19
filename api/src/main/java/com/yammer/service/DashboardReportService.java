@@ -88,9 +88,10 @@ public class DashboardReportService {
                 .collect(Collectors.toMap(OrderPointEntity::getId, OrderPointEntity::getName));
         Map<UUID, String> typeName = paymentTypeRepository.findAll().stream()
                 .collect(Collectors.toMap(PaymentTypeEntity::getId, PaymentTypeEntity::getType));
-        // a "protocol table" accepts the PROTOCOL or PO payment type (comped consumption)
+        // a "protocol table" accepts the PROTOCOL payment type. PO does not make one: ordinary
+        // tables accept PO next to cash and card (PO payments still count as protocol money below)
         Set<UUID> protocolTypeIds = typeName.entrySet().stream()
-                .filter(e -> kind(e.getValue()) == Kind.PROTOCOL).map(Map.Entry::getKey).collect(Collectors.toSet());
+                .filter(e -> isProtocolTableType(e.getValue())).map(Map.Entry::getKey).collect(Collectors.toSet());
         Set<UUID> protocolPoints = points.stream()
                 .filter(op -> op.getPaymentTypeIds() != null && op.getPaymentTypeIds().stream().anyMatch(protocolTypeIds::contains))
                 .map(OrderPointEntity::getId).collect(Collectors.toSet());
@@ -237,6 +238,11 @@ public class DashboardReportService {
     }
 
     private enum Kind { CASH, CARD, PROTOCOL, OTHER }
+
+    /** The payment type that makes an order point a protocol table: PROTOCOL only, not PO. */
+    static boolean isProtocolTableType(String type) {
+        return "PROTOCOL".equalsIgnoreCase(type);
+    }
 
     private static Kind kind(String type) {
         if (type == null) {

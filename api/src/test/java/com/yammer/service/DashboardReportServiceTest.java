@@ -37,6 +37,15 @@ class DashboardReportServiceTest {
     private final UUID card = UUID.randomUUID();
 
     @Test
+    void onlyTheProtocolTypeMakesAProtocolTable() {
+        // ordinary tables accept PO next to cash and card: that must not flag them as protocol tables
+        org.junit.jupiter.api.Assertions.assertTrue(DashboardReportService.isProtocolTableType("PROTOCOL"));
+        org.junit.jupiter.api.Assertions.assertFalse(DashboardReportService.isProtocolTableType("PO"));
+        org.junit.jupiter.api.Assertions.assertFalse(DashboardReportService.isProtocolTableType("CASH"));
+        org.junit.jupiter.api.Assertions.assertFalse(DashboardReportService.isProtocolTableType(null));
+    }
+
+    @Test
     void aggregatesADayOfOrdersAndPayments() {
         LocalDate day = LocalDate.of(2026, 9, 12);
         OrderEntity o1 = order(t1, "ana", day.atTime(20, 5));     // 2 × 42 + 1 × 22 = 106, paid by card

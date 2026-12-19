@@ -265,8 +265,9 @@ public class OrderPointAssignmentService {
         LocalDateTime end = to.plusDays(1).atStartOfDay();
         Map<UUID, String> typeName = paymentTypeRepository.findAll().stream()
                 .collect(Collectors.toMap(PaymentTypeEntity::getId, PaymentTypeEntity::getType));
+        // a protocol table accepts the PROTOCOL type; accepting PO next to cash/card does not make one
         Set<UUID> protocolTypes = typeName.entrySet().stream()
-                .filter(e -> NotPaidReportService.isNotPaid(e.getValue())).map(Map.Entry::getKey).collect(Collectors.toSet());
+                .filter(e -> DashboardReportService.isProtocolTableType(e.getValue())).map(Map.Entry::getKey).collect(Collectors.toSet());
 
         Set<UUID> assigned = assignmentRepository.findByUserId(me.getId()).stream()
                 .map(OrderPointAssignmentEntity::getOrderPointId).collect(Collectors.toSet());
