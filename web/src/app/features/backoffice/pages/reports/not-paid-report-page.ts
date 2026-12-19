@@ -33,7 +33,7 @@ export class NotPaidReportPage {
 
   readonly clientFilter = signal<string>('');
   readonly locationFilter = signal<string>('');
-  readonly from = signal<string>(today());
+  readonly from = signal<string>(yesterday());
   readonly to = signal<string>(today());
   readonly headerLocationOptions = computed(() =>
     this.locationsFor(this.isSuper() ? this.clientFilter() : this.ownClientId()),
@@ -172,6 +172,12 @@ export class NotPaidReportPage {
 
 function today(): string {
   return iso(new Date());
+}
+
+/** Default start date: an event runs past midnight, so the range opens the day before. */
+function yesterday(): string {
+  const now = new Date();
+  return iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
 }
 
 function iso(d: Date): string {

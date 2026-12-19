@@ -15,7 +15,7 @@ interface Pt {
 }
 
 /**
- * Reports → Dashboard: one location, a date range (today by default), everything at once —
+ * Reports → Dashboard: one location, a date range (yesterday to today by default), everything at once —
  * KPI tiles, the sales timeline (hand-drawn SVG, as in the old app), tables, products,
  * waiters, payment types and the final report with its thermal print.
  */
@@ -55,7 +55,7 @@ export class DashboardPage implements OnDestroy {
 
   readonly clientFilter = signal<string>('');
   readonly locationFilter = signal<string>('');
-  readonly from = signal<string>(today());
+  readonly from = signal<string>(yesterday());
   readonly to = signal<string>(today());
   readonly headerLocationOptions = computed(() =>
     this.locationsFor(this.isSuper() ? this.clientFilter() : this.ownClientId()),
@@ -300,6 +300,12 @@ export class DashboardPage implements OnDestroy {
 
 function today(): string {
   return iso(new Date());
+}
+
+/** Default start date: an event runs past midnight, so the range opens the day before. */
+function yesterday(): string {
+  const now = new Date();
+  return iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
 }
 
 function iso(d: Date): string {
