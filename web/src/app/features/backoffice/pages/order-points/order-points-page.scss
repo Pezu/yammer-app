@@ -187,3 +187,13 @@
 .input.disc {
   width: 4.5rem;
 }
+
+/* The row's edit mode is wider than the screen: keep the actions (save / cancel) pinned to the
+   right edge of the window while the rest of the table scrolls sideways under them. */
+.table .actions-col {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  background: #fff;
+  box-shadow: -1px 0 0 var(--border);
+}
