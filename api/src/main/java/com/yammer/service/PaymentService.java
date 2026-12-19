@@ -122,6 +122,7 @@ public class PaymentService {
      * committing concurrently (FAILED → SUCCESS) makes it match 0 rows instead of clobbering
      * the SUCCESS. The stamped fiscalSentAt restarts the sweeper's deadline from now.
      */
+    @Transactional // the class default is read-only; the guarded UPDATE needs to write
     public void retryFiscal(UUID paymentId) {
         PaymentEntity payment = paymentRepository.findById(paymentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found: " + paymentId));
@@ -142,6 +143,7 @@ public class PaymentService {
      * (optionally with the receipt number) or not printed (re-enables retry + authorizes the
      * bridge to clear its print-intent).
      */
+    @Transactional // the class default is read-only; the guarded UPDATE needs to write
     public void resolveUnknownFiscal(UUID paymentId, boolean printed, String receiptNumber) {
         PaymentEntity payment = paymentRepository.findById(paymentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found: " + paymentId));
