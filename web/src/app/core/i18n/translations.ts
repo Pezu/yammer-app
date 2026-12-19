@@ -46,6 +46,7 @@ export const EN = {
   'tables.openRefused': 'Table is open — close it from the table page (once everything is paid) to free it.',
   'tables.assignFailed': 'Could not update the assignment — someone may have taken it first.',
   'tables.split': 'Split table',
+  'tables.downpayment': 'Downpayment paid',
   'tables.splitFailed': 'Could not split the table.',
 
   'detail.table': 'Table',
@@ -213,6 +214,7 @@ export const RO: Record<TKey, string> = {
   'tables.openRefused': 'Masa este deschisă — închide-o din pagina mesei (după ce totul e plătit) ca să o eliberezi.',
   'tables.assignFailed': 'Alocarea nu a putut fi modificată — poate a luat-o altcineva înainte.',
   'tables.split': 'Împarte masa',
+  'tables.downpayment': 'Avans platit',
   'tables.splitFailed': 'Masa nu a putut fi împărțită.',
 
   'detail.table': 'Masă',

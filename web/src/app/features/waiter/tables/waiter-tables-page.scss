@@ -168,6 +168,26 @@
   }
 }
 
+/* top-left corner of the tile (the split button holds the right one): a downpayment was paid */
+.downpayment-mark {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #b45309;
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  border-radius: 50%;
+  pointer-events: none; /* taps go through to the tile */
+}
+
 .split-btn {
   position: absolute;
   top: 6px;

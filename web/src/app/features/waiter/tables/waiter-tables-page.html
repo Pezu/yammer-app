@@ -19,6 +19,9 @@
               <span class="nick">{{ op.nickname }}</span>
             }
           </button>
+          @if (op.downpayment) {
+            <span class="downpayment-mark" [title]="t('tables.downpayment')" [attr.aria-label]="t('tables.downpayment')">$</span>
+          }
           @if (canSplit(op)) {
             <button
               type="button"
