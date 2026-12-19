@@ -46,6 +46,14 @@ jwt:
 app:
   base-url: ${APP_URL:http://localhost:4200}
 
+# Deploy handover (RevisionWatchdog): an instance holding WebSockets asks self-url which
+# revision serves and closes its sockets once it was superseded. K_REVISION is set by Cloud
+# Run; blank (local, tests) switches the watchdog off. self-url is this API's public base —
+# by default the web app's /api proxy.
+instance:
+  revision: ${K_REVISION:}
+  self-url: ${INSTANCE_SELF_URL:${app.base-url}/api}
+
 # Netopia online payments (ONLINE self-pay order points). Disabled unless configured.
 # notify-url must be a PUBLICLY reachable URL of this app's /public/payments/netopia/notify
 # (use an ngrok/tunnel in dev). The browser redirect URL is sent per-request by the client.

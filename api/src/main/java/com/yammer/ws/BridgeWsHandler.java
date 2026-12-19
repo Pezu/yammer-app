@@ -207,7 +207,15 @@ public class BridgeWsHandler extends TextWebSocketHandler {
         }
     }
 
-    /** Close sessions cleanly on shutdown so bridges reconnect fast. */
+    /** True while any bridge socket (registered or still awaiting HELLO) is open on this instance. */
+    public boolean hasSessions() {
+        return !pending.isEmpty() || !devices.isEmpty();
+    }
+
+    /**
+     * Close sessions cleanly so bridges reconnect fast: on shutdown, and when this instance
+     * was superseded by a newer revision ({@link RevisionWatchdog}).
+     */
     @PreDestroy
     public void closeSessions() {
         pending.forEach(this::closeQuietly);

@@ -78,6 +78,30 @@ public class OrderWsHandler extends TextWebSocketHandler {
         }
     }
 
+    /** True while any browser socket is open on this instance. */
+    public boolean hasSessions() {
+        return !sessionsByUser.isEmpty();
+    }
+
+    /**
+     * Close every session so browsers reconnect — used when this instance was superseded by a
+     * newer revision ({@link RevisionWatchdog}) and would no longer receive the events to push.
+     */
+    public void closeSessions() {
+        for (Set<WebSocketSession> sessions : sessionsByUser.values()) {
+            for (WebSocketSession session : sessions) {
+                try {
+                    if (session.isOpen()) {
+                        session.close(CloseStatus.GOING_AWAY);
+                    }
+                } catch (IOException e) {
+                    log.debug("Error closing order session: {}", e.getMessage());
+                }
+            }
+        }
+        sessionsByUser.clear();
+    }
+
     private String username(WebSocketSession session) {
         Object value = session.getAttributes().get(USERNAME_ATTR);
         return value == null ? null : value.toString();
