@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { PaymentReportRow, PaymentReportService } from './payment-report.service';
 import { Client, ClientService } from '../clients/client.service';
@@ -101,13 +101,17 @@ export class PaymentsReportPage {
     });
     effect(() => {
       const locationId = this.locationFilter();
-      if (locationId) {
-        this.page.set(1);
-        this.load(locationId);
-      } else {
-        this.rows.set([]);
-        this.total.set(0);
-      }
+      // Untracked: load() reads page/pageSize, and tracking them here would re-run this
+      // effect on every page turn and snap the pager back to page 1.
+      untracked(() => {
+        if (locationId) {
+          this.page.set(1);
+          this.load(locationId);
+        } else {
+          this.rows.set([]);
+          this.total.set(0);
+        }
+      });
     });
   }
 
