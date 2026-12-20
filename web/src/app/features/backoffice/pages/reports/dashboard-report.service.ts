@@ -13,8 +13,10 @@ export interface DashboardSummary {
   averageOrder: number;
   /** ordered on protocol tables (points accepting the PROTOCOL payment type) */
   orderedProtocol: number;
-  /** settled with the PROTOCOL payment type (comped) */
+  /** settled with the PROTOCOL payment type (comped, not paid at all) */
   paidProtocol: number;
+  /** settled with the PO payment type (invoiced, paid through the bank) */
+  paidPo: number;
 }
 
 export interface DashboardBucket {
@@ -32,6 +34,7 @@ export interface DashboardTableRow {
   paidCash: number;
   paidCard: number;
   paidProtocol: number;
+  paidPo: number;
   paidOther: number;
   tips: number;
   remaining: number;
@@ -53,6 +56,7 @@ export interface DashboardWaiterRow {
   paidCash: number;
   paidCard: number;
   paidProtocol: number;
+  paidPo: number;
   paidOther: number;
   tipsCash: number;
   tipsCard: number;
@@ -73,6 +77,7 @@ export interface FinalReportRow {
   tipCard: number;
   tipCash: number;
   protocol: number;
+  po: number;
   total: number;
 }
 

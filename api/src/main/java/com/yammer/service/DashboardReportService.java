@@ -89,7 +89,7 @@ public class DashboardReportService {
         Map<UUID, String> typeName = paymentTypeRepository.findAll().stream()
                 .collect(Collectors.toMap(PaymentTypeEntity::getId, PaymentTypeEntity::getType));
         // a "protocol table" accepts the PROTOCOL payment type. PO does not make one: ordinary
-        // tables accept PO next to cash and card (PO payments still count as protocol money below)
+        // tables accept PO next to cash and card. PO money (paid through the bank) is reported apart
         Set<UUID> protocolTypeIds = typeName.entrySet().stream()
                 .filter(e -> isProtocolTableType(e.getValue())).map(Map.Entry::getKey).collect(Collectors.toSet());
         Set<UUID> protocolPoints = points.stream()
@@ -110,8 +110,11 @@ public class DashboardReportService {
         BigDecimal paidProtocol = sum(payments.stream()
                 .filter(p -> kind(typeName.get(p.getPaymentTypeId())) == Kind.PROTOCOL)
                 .map(PaymentEntity::getAmount));
+        BigDecimal paidPo = sum(payments.stream()
+                .filter(p -> kind(typeName.get(p.getPaymentTypeId())) == Kind.PO)
+                .map(PaymentEntity::getAmount));
         Summary summary = new Summary(ordered, paid, tips, remaining, orders.size(), payments.size(), averageOrder,
-                orderedProtocol, paidProtocol);
+                orderedProtocol, paidProtocol, paidPo);
 
         // ---- timeline
         int bucketMinutes = bucketMinutesFor(Duration.between(start, end));
@@ -139,10 +142,10 @@ public class DashboardReportService {
                         e.getValue()[2].longValue()))
                 .toList();
 
-        // ---- tables: [ordered, cash, card, protocol, other, tips, remaining]
+        // ---- tables: [ordered, cash, card, protocol, other, tips, remaining, po]
         Map<String, BigDecimal[]> byTable = new TreeMap<>((a, b) -> OrderPointService.compareNames(a, b));
         Map<String, Boolean> tableIsProtocol = new HashMap<>();
-        Function<String, BigDecimal[]> tableAcc = k -> byTable.computeIfAbsent(k, x -> zeros(7));
+        Function<String, BigDecimal[]> tableAcc = k -> byTable.computeIfAbsent(k, x -> zeros(8));
         for (OrderItemEntity i : items) {
             OrderEntity o = orderById.get(i.getOrderId());
             String name = pointName.getOrDefault(o.getOrderPointId(), "?");
@@ -158,15 +161,15 @@ public class DashboardReportService {
             tableIsProtocol.putIfAbsent(name, protocolPoints.contains(p.getOrderPointId()));
             BigDecimal[] acc = tableAcc.apply(name);
             int slot = switch (kind(typeName.get(p.getPaymentTypeId()))) {
-                case CASH -> 1; case CARD -> 2; case PROTOCOL -> 3; default -> 4;
+                case CASH -> 1; case CARD -> 2; case PROTOCOL -> 3; case PO -> 7; default -> 4;
             };
             acc[slot] = acc[slot].add(nz(p.getAmount()));
             acc[5] = acc[5].add(nz(p.getTip()));
         }
         List<TableRow> tables = byTable.entrySet().stream()
                 .map(e -> new TableRow(e.getKey(), tableIsProtocol.getOrDefault(e.getKey(), false),
-                        e.getValue()[0], e.getValue()[1], e.getValue()[2], e.getValue()[3], e.getValue()[4],
-                        e.getValue()[5], e.getValue()[6]))
+                        e.getValue()[0], e.getValue()[1], e.getValue()[2], e.getValue()[3], e.getValue()[7],
+                        e.getValue()[4], e.getValue()[5], e.getValue()[6]))
                 .toList();
 
         // ---- products (by plain product name)
@@ -182,8 +185,8 @@ public class DashboardReportService {
                 .toList();
 
         // ---- waiters: orders/sales/unsettled by the order's creator; takings/tips by the payment's creator
-        Map<String, BigDecimal[]> byWaiter = new TreeMap<>(); // username → [orders, sales, cash, card, protocol, other, tipsCash, tipsCard, unsettled]
-        Function<String, BigDecimal[]> waiterAcc = k -> byWaiter.computeIfAbsent(who(k), x -> zeros(9));
+        Map<String, BigDecimal[]> byWaiter = new TreeMap<>(); // username → [orders, sales, cash, card, protocol, other, tipsCash, tipsCard, unsettled, po]
+        Function<String, BigDecimal[]> waiterAcc = k -> byWaiter.computeIfAbsent(who(k), x -> zeros(10));
         for (OrderEntity o : orders) {
             waiterAcc.apply(o.getCreatedBy())[0] = waiterAcc.apply(o.getCreatedBy())[0].add(BigDecimal.ONE);
         }
@@ -201,14 +204,15 @@ public class DashboardReportService {
                 case CASH -> { acc[2] = acc[2].add(nz(p.getAmount())); acc[6] = acc[6].add(nz(p.getTip())); }
                 case CARD -> { acc[3] = acc[3].add(nz(p.getAmount())); acc[7] = acc[7].add(nz(p.getTip())); }
                 case PROTOCOL -> acc[4] = acc[4].add(nz(p.getAmount()));
+                case PO -> acc[9] = acc[9].add(nz(p.getAmount()));
                 default -> acc[5] = acc[5].add(nz(p.getAmount()));
             }
         }
         List<WaiterRow> waiters = byWaiter.entrySet().stream()
                 .map(e -> new WaiterRow(e.getKey(), displayName.getOrDefault(e.getKey(), e.getKey()),
                         e.getValue()[0].longValue(), e.getValue()[1], e.getValue()[2],
-                        e.getValue()[3], e.getValue()[4], e.getValue()[5], e.getValue()[6], e.getValue()[7],
-                        e.getValue()[8]))
+                        e.getValue()[3], e.getValue()[4], e.getValue()[9], e.getValue()[5], e.getValue()[6],
+                        e.getValue()[7], e.getValue()[8]))
                 .sorted(Comparator.comparing(WaiterRow::sales).reversed())
                 .toList();
 
@@ -224,20 +228,20 @@ public class DashboardReportService {
                 .map(e -> new PaymentTypeRow(e.getKey(), e.getValue()[0].longValue(), e.getValue()[1], e.getValue()[2]))
                 .toList();
 
-        // ---- final report (the old app's per-waiter slip: CASH and CARD, plus the PROTOCOL/PO given away)
+        // ---- final report (the old app's per-waiter slip: CASH and CARD, plus PROTOCOL given away and PO paid by bank)
         List<FinalRow> finalReport = waiters.stream()
                 .filter(w -> w.paidCard().signum() != 0 || w.paidCash().signum() != 0
                         || w.tipsCard().signum() != 0 || w.tipsCash().signum() != 0
-                        || w.paidProtocol().signum() != 0)
+                        || w.paidProtocol().signum() != 0 || w.paidPo().signum() != 0)
                 .map(w -> new FinalRow(w.waiter(), w.paidCard(), w.paidCash(), w.tipsCard(), w.tipsCash(),
-                        w.paidProtocol(),
+                        w.paidProtocol(), w.paidPo(),
                         w.paidCard().add(w.paidCash()).add(w.tipsCard()).add(w.tipsCash())))
                 .toList();
 
         return new DashboardResponse(summary, series, bucketMinutes, tables, products, waiters, paymentTypes, finalReport);
     }
 
-    private enum Kind { CASH, CARD, PROTOCOL, OTHER }
+    private enum Kind { CASH, CARD, PROTOCOL, PO, OTHER }
 
     /** The payment type that makes an order point a protocol table: PROTOCOL only, not PO. */
     static boolean isProtocolTableType(String type) {
@@ -251,7 +255,8 @@ public class DashboardReportService {
         return switch (type.toUpperCase()) {
             case "CASH" -> Kind.CASH;
             case "CARD", "ONLINE" -> Kind.CARD;
-            case "PROTOCOL", "PO" -> Kind.PROTOCOL; // both close consumption without money
+            case "PROTOCOL" -> Kind.PROTOCOL; // comped: not paid at all
+            case "PO" -> Kind.PO; // invoiced: paid through the bank, never through the waiter
             default -> Kind.OTHER;
         };
     }

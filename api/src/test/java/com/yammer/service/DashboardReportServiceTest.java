@@ -122,6 +122,53 @@ class DashboardReportServiceTest {
         assertEquals(BigDecimal.ZERO, bob.protocol()); // no PROTOCOL settlements — shown on the slip, never in the total
     }
 
+    @Test
+    void poAndProtocolAreReportedApart() {
+        // PROTOCOL is comped (not paid at all); PO is invoiced and paid through the bank
+        LocalDate day = LocalDate.of(2026, 9, 12);
+        UUID protocol = UUID.randomUUID();
+        UUID po = UUID.randomUUID();
+        OrderEntity o1 = order(t1, "ana", day.atTime(20, 0));
+        UUID pProtocol = UUID.randomUUID();
+        UUID pPo = UUID.randomUUID();
+        List<OrderItemEntity> items = List.of(item(o1, "Hugo", 100, 1, pProtocol), item(o1, "Hugo", 300, 1, pPo));
+        List<PaymentEntity> payments = List.of(
+                payment(pProtocol, t1, protocol, "ana", 100, 0, day.atTime(21, 0)),
+                payment(pPo, t1, po, "ana", 300, 0, day.atTime(21, 5)));
+
+        OrderRepository orders = mock(OrderRepository.class);
+        when(orders.findByLocationIdAndCreatedAtBetween(eq(location), any(), any())).thenReturn(List.of(o1));
+        OrderItemRepository itemRepo = mock(OrderItemRepository.class);
+        when(itemRepo.findByOrderIdIn(any())).thenReturn(items);
+        PaymentRepository paymentRepo = mock(PaymentRepository.class);
+        when(paymentRepo.findByLocationIdAndCreatedAtBetween(eq(location), any(), any())).thenReturn(payments);
+        PaymentTypeRepository types = mock(PaymentTypeRepository.class);
+        when(types.findAll()).thenReturn(List.of(type(protocol, "PROTOCOL"), type(po, "PO")));
+        OrderPointRepository points = mock(OrderPointRepository.class);
+        when(points.findByLocationIdOrderByName(location)).thenReturn(List.of(point(t1, "T1.1")));
+        UserRepository users = mock(UserRepository.class);
+        when(users.findByUsernameIn(any())).thenReturn(List.of(user("ana", "Ana")));
+        AccessGuard guard = mock(AccessGuard.class);
+        when(guard.requireAccessibleLocation(location)).thenReturn(new LocationEntity());
+
+        DashboardResponse d = new DashboardReportService(orders, itemRepo, paymentRepo, types, points, users, guard)
+                .dashboard(location, day, day);
+
+        assertEquals(new BigDecimal("100"), d.summary().paidProtocol());
+        assertEquals(new BigDecimal("300"), d.summary().paidPo());
+        DashboardResponse.TableRow table = d.tables().get(0);
+        assertEquals(new BigDecimal("100"), table.paidProtocol());
+        assertEquals(new BigDecimal("300"), table.paidPo());
+        assertEquals(BigDecimal.ZERO, table.paidOther());
+        DashboardResponse.WaiterRow ana = d.waiters().get(0);
+        assertEquals(new BigDecimal("100"), ana.paidProtocol());
+        assertEquals(new BigDecimal("300"), ana.paidPo());
+        DashboardResponse.FinalRow slip = d.finalReport().get(0);
+        assertEquals(new BigDecimal("100"), slip.protocol());
+        assertEquals(new BigDecimal("300"), slip.po());
+        assertEquals(BigDecimal.ZERO, slip.total()); // neither passes through the waiter's hands
+    }
+
     private OrderEntity order(UUID point, String by, LocalDateTime at) {
         OrderEntity o = new OrderEntity();
         o.setId(UUID.randomUUID());

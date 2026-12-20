@@ -167,9 +167,9 @@ export class DashboardPage implements OnDestroy {
 
   // --- totals for the table footers ---
 
-  readonly tableTotals = computed(() => sumRows(this.data()?.tables ?? [], ['ordered', 'paidCash', 'paidCard', 'paidProtocol', 'paidOther', 'tips', 'remaining']));
-  readonly waiterTotals = computed(() => sumRows(this.data()?.waiters ?? [], ['orders', 'sales', 'paidCash', 'paidCard', 'paidProtocol', 'paidOther', 'tipsCash', 'tipsCard', 'unsettled']));
-  readonly finalTotals = computed(() => sumRows(this.data()?.finalReport ?? [], ['paidCard', 'paidCash', 'tipCard', 'tipCash', 'protocol', 'total']));
+  readonly tableTotals = computed(() => sumRows(this.data()?.tables ?? [], ['ordered', 'paidCash', 'paidCard', 'paidProtocol', 'paidPo', 'paidOther', 'tips', 'remaining']));
+  readonly waiterTotals = computed(() => sumRows(this.data()?.waiters ?? [], ['orders', 'sales', 'paidCash', 'paidCard', 'paidProtocol', 'paidPo', 'paidOther', 'tipsCash', 'tipsCard', 'unsettled']));
+  readonly finalTotals = computed(() => sumRows(this.data()?.finalReport ?? [], ['paidCard', 'paidCash', 'tipCard', 'tipCash', 'protocol', 'po', 'total']));
   readonly productTotals = computed(() => sumRows(this.data()?.products ?? [], ['quantity', 'sales']));
 
   // --- sales chart (inline SVG, ported from the old sales widget) ---
@@ -285,9 +285,9 @@ export class DashboardPage implements OnDestroy {
     const t = this.finalTotals();
     const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const body = rows
-      .map((r) => `<tr><td>${esc(r.waiter)}</td><td>${r.paidCard}</td><td>${r.paidCash}</td><td>${r.tipCard}</td><td>${r.tipCash}</td><td>${r.protocol}</td><td>${r.total}</td></tr>`)
+      .map((r) => `<tr><td>${esc(r.waiter)}</td><td>${r.paidCard}</td><td>${r.paidCash}</td><td>${r.tipCard}</td><td>${r.tipCash}</td><td>${r.protocol}</td><td>${r.po}</td><td>${r.total}</td></tr>`)
       .join('');
-    const html = `<table border="1"><tr><th>Waiter</th><th>Paid card</th><th>Paid cash</th><th>Tip card</th><th>Tip cash</th><th>Protocol/PO</th><th>Total</th></tr>${body}<tr><td>Total</td><td>${t['paidCard']}</td><td>${t['paidCash']}</td><td>${t['tipCard']}</td><td>${t['tipCash']}</td><td>${t['protocol']}</td><td>${t['total']}</td></tr></table>`;
+    const html = `<table border="1"><tr><th>Waiter</th><th>Paid card</th><th>Paid cash</th><th>Tip card</th><th>Tip cash</th><th>Protocol</th><th>PO</th><th>Total</th></tr>${body}<tr><td>Total</td><td>${t['paidCard']}</td><td>${t['paidCash']}</td><td>${t['tipCard']}</td><td>${t['tipCash']}</td><td>${t['protocol']}</td><td>${t['po']}</td><td>${t['total']}</td></tr></table>`;
     const blob = new Blob([`﻿<html><head><meta charset="utf-8"></head><body>${html}</body></html>`], { type: 'application/vnd.ms-excel' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

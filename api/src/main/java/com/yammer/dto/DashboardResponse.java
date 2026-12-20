@@ -26,14 +26,17 @@ public record DashboardResponse(
             /* ordered on protocol tables (points that accept the PROTOCOL payment type) */
             BigDecimal orderedProtocol,
             /* settled with the PROTOCOL payment type (comped, no money) */
-            BigDecimal paidProtocol) {
+            BigDecimal paidProtocol,
+            /* settled with the PO payment type (invoiced, paid through the bank) */
+            BigDecimal paidPo) {
     }
 
     public record Bucket(String at, BigDecimal ordered, BigDecimal paid, long orders) {
     }
 
     public record TableRow(String table, boolean protocol, BigDecimal ordered, BigDecimal paidCash,
-                           BigDecimal paidCard, BigDecimal paidProtocol, BigDecimal paidOther, BigDecimal tips,
+                           BigDecimal paidCard, BigDecimal paidProtocol, BigDecimal paidPo, BigDecimal paidOther,
+                           BigDecimal tips,
                            BigDecimal remaining) {
     }
 
@@ -42,15 +45,19 @@ public record DashboardResponse(
 
     /** {@code username} is the login (the key for per-waiter exports); {@code waiter} is the display name. */
     public record WaiterRow(String username, String waiter, long orders, BigDecimal sales, BigDecimal paidCash,
-                            BigDecimal paidCard, BigDecimal paidProtocol, BigDecimal paidOther,
+                            BigDecimal paidCard, BigDecimal paidProtocol, BigDecimal paidPo, BigDecimal paidOther,
                             BigDecimal tipsCash, BigDecimal tipsCard, BigDecimal unsettled) {
     }
 
     public record PaymentTypeRow(String type, long count, BigDecimal amount, BigDecimal tips) {
     }
 
-    /** One thermal slip per waiter. {@code protocol} is goods given away, so it is shown but not part of {@code total}. */
+    /**
+     * One thermal slip per waiter. {@code protocol} is goods given away and {@code po} is paid
+     * through the bank, so both are shown but neither is part of {@code total} (what the waiter
+     * hands over).
+     */
     public record FinalRow(String waiter, BigDecimal paidCard, BigDecimal paidCash, BigDecimal tipCard,
-                           BigDecimal tipCash, BigDecimal protocol, BigDecimal total) {
+                           BigDecimal tipCash, BigDecimal protocol, BigDecimal po, BigDecimal total) {
     }
 }
