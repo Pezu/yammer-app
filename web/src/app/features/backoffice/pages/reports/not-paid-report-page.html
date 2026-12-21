@@ -45,12 +45,12 @@
   }
 
   @if (!locationFilter()) {
-    <div class="select-prompt">Select a location to view what was closed as protocol or PO.</div>
+    <div class="select-prompt">Select a location to view what was closed as protocol.</div>
   } @else {
     <div class="card">
       <div class="card-body">
         <div class="card-tools">
-          <p class="hint">Consumption closed with the PROTOCOL or PO payment type — nothing was collected for these lines.</p>
+          <p class="hint">Consumption closed with the PROTOCOL payment type — nothing was collected for these lines. PO is not listed: it is paid through the bank.</p>
           <button type="button" class="btn ghost" (click)="exportPdf()" [disabled]="exporting() || !rows().length">Export PDF</button>
         </div>
         <table class="table">
@@ -104,7 +104,7 @@
 
             @if (!loading() && rows().length === 0) {
               <tr>
-                <td colspan="7" class="empty">Nothing closed as protocol or PO in this period.</td>
+                <td colspan="7" class="empty">Nothing closed as protocol in this period.</td>
               </tr>
             }
           </tbody>

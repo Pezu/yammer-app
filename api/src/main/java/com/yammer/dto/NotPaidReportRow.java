@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * One settlement that brought no money — closed with the PROTOCOL or PO payment type — with
+ * One settlement that brought no money — closed with the PROTOCOL payment type — with
  * the product lines it covered.
  */
 public record NotPaidReportRow(

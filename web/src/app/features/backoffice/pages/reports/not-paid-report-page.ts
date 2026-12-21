@@ -8,7 +8,7 @@ import { ComboBox } from '../../../../shared/combo-box';
 
 /**
  * Reports → Not paid: consumption closed without money — every settlement taken with the PROTOCOL
- * or PO payment type in the period, newest first, each expandable to its product lines.
+ * payment type in the period (PO is paid through the bank, so it is not here), newest first, each expandable to its product lines.
  */
 @Component({
   selector: 'app-not-paid-report-page',

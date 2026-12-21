@@ -42,7 +42,7 @@ class NotPaidReportServiceTest {
     private final UUID po = UUID.randomUUID();
 
     @Test
-    void listsProtocolAndPoSettlementsWithMergedLines() throws Exception {
+    void listsProtocolSettlementsWithMergedLinesAndLeavesPoOut() throws Exception {
         LocalDate day = LocalDate.of(2026, 9, 12);
         UUID p1 = UUID.randomUUID();
         UUID p2 = UUID.randomUUID();
@@ -72,13 +72,13 @@ class NotPaidReportServiceTest {
 
         NotPaidReportService service = new NotPaidReportService(paymentRepo, itemRepo, points, types, users, guard);
         List<NotPaidReportRow> rows = service.report(location, day, day);
-        assertEquals(2, rows.size());
-        assertEquals("T5", rows.get(0).orderPointName()); // newest first
-        assertEquals("PO", rows.get(0).paymentType());
-        assertEquals("Fereastra", rows.get(1).nickname());
-        assertEquals(1, rows.get(1).items().size()); // two orders of the same product → one line
-        assertEquals(3, rows.get(1).items().get(0).quantity());
-        assertEquals(new BigDecimal("66"), rows.get(1).items().get(0).total());
+        assertEquals(1, rows.size()); // the PO settlement is paid through the bank: not listed
+        assertEquals("T1.1", rows.get(0).orderPointName());
+        assertEquals("PROTOCOL", rows.get(0).paymentType());
+        assertEquals("Fereastra", rows.get(0).nickname());
+        assertEquals(1, rows.get(0).items().size()); // two orders of the same product → one line
+        assertEquals(3, rows.get(0).items().get(0).quantity());
+        assertEquals(new BigDecimal("66"), rows.get(0).items().get(0).total());
 
         byte[] pdf = service.pdf(location, day, day);
         Files.write(Path.of(System.getProperty("java.io.tmpdir"), "not-paid-test.pdf"), pdf);
@@ -86,10 +86,11 @@ class NotPaidReportServiceTest {
         try (PdfDocument doc = new PdfDocument(new PdfReader(new ByteArrayInputStream(pdf)))) {
             text = PdfTextExtractor.getTextFromPage(doc.getPage(1));
         }
-        assertTrue(text.contains("Not paid (Protocol / PO)"), text);
+        assertTrue(text.contains("Not paid (Protocol)"), text);
         assertTrue(text.contains("Acqua Panna 0.5 L 3 22.00 66.00"), text);
         assertTrue(text.contains("T1.1 (Fereastra)   12.09 20:15"), text);
-        assertTrue(text.contains("PO 1 25.00") && text.contains("PROTOCOL 1 66.00"), text);
+        assertTrue(text.contains("PROTOCOL 1 66.00"), text);
+        assertTrue(!text.contains("Ramazzotti") && !text.contains("25.00"), "the PO payment leaked: " + text);
         assertTrue(!text.contains("50.00"), "the CASH payment leaked: " + text);
     }
 

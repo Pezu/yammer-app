@@ -10,7 +10,7 @@ export interface NotPaidLine {
   total: number;
 }
 
-/** One settlement closed as PROTOCOL or PO — consumption that brought no money — with its product lines. */
+/** One settlement closed as PROTOCOL — consumption that brought no money — with its product lines. */
 export interface NotPaidReportRow {
   paymentId: string;
   orderPointName: string;

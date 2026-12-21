@@ -46,8 +46,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Reports → Not paid: the consumption closed without money in a period — every settlement taken with
- * the PROTOCOL or PO payment types, newest first, each with the product lines it covered. The
- * amount is what those lines were worth; nothing was collected for them.
+ * the PROTOCOL payment type, newest first, each with the product lines it covered. The amount is
+ * what those lines were worth; nothing was collected for them. PO is not here: it is invoiced and
+ * paid through the bank.
  */
 @Service
 @RequiredArgsConstructor
@@ -61,9 +62,14 @@ public class NotPaidReportService {
     private final UserRepository userRepository;
     private final AccessGuard accessGuard;
 
-    /** The payment types that close consumption without collecting money. */
+    /** The payment types that collect nothing at the table (PROTOCOL is comped, PO is invoiced later). */
     static boolean isNotPaid(String type) {
         return "PROTOCOL".equalsIgnoreCase(type) || "PO".equalsIgnoreCase(type);
+    }
+
+    /** What this report lists: only PROTOCOL is never paid; PO is paid through the bank. */
+    static boolean isReported(String type) {
+        return "PROTOCOL".equalsIgnoreCase(type);
     }
 
     public List<NotPaidReportRow> report(UUID locationId, LocalDate from, LocalDate to) {
@@ -94,12 +100,12 @@ public class NotPaidReportService {
         try (Document doc = new Document(pdf, PageSize.A4)) {
             doc.setMargins(36, 36, 36, 36);
             doc.setFont(regular).setFontSize(9.5f);
-            doc.add(new Paragraph("Not paid (Protocol / PO)").setFont(bold).setFontSize(16));
+            doc.add(new Paragraph("Not paid (Protocol)").setFont(bold).setFontSize(16));
             String period = from.equals(to) ? from.toString() : from + " – " + to;
             doc.add(new Paragraph(WaiterStatementPdfService.text(location.getName() + "  ·  " + period))
                     .setFontColor(WaiterStatementPdfService.MUTED).setMarginBottom(12));
             if (rows.isEmpty()) {
-                doc.add(new Paragraph("Nothing closed as protocol or PO in this period."));
+                doc.add(new Paragraph("Nothing closed as protocol in this period."));
             }
             Map<String, BigDecimal[]> byType = new TreeMap<>(); // [count, amount]
             BigDecimal total = BigDecimal.ZERO;
@@ -181,7 +187,7 @@ public class NotPaidReportService {
         Map<UUID, String> typeName = paymentTypeRepository.findAll().stream()
                 .collect(Collectors.toMap(PaymentTypeEntity::getId, PaymentTypeEntity::getType));
         Set<UUID> protocolTypes = typeName.entrySet().stream()
-                .filter(e -> isNotPaid(e.getValue()))
+                .filter(e -> isReported(e.getValue()))
                 .map(Map.Entry::getKey).collect(Collectors.toSet());
         if (protocolTypes.isEmpty()) {
             return List.of();
